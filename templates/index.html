@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PhishGuard AI</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles.css') }}"
+    />
+  </head>
+  <body>
+    <div class="dashboard">
+      <header class="hero" id="top">
+        <nav class="nav-bar" aria-label="Primary">
+          <a href="#top" class="nav-brand">
+            <span class="nav-brand-icon" aria-hidden="true">🛡️</span>
+            <span>PhishGuard AI</span>
+          </a>
+          <div class="nav-links">
+            <a href="#scanner">Scanner</a>
+            <a href="#simulation">Simulation</a>
+            <a href="#analytics">Analytics</a>
+            <a href="#threat-intelligence">Threat Intel</a>
+            <a href="#recent-activity">Reports</a>
+            <a href="#how-it-works">Settings</a>
+            <span class="nav-user" title="{{ current_email }}">Signed in as {{ current_username }}</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+          </div>
+        </nav>
+        <div class="status-bar">
+          <div class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>System Health: Operational</span>
+          </div>
+          <div class="status-pill">
+            <span>Last Scan: <strong id="last-scan-time">No scans yet</strong></span>
+          </div>
+        </div>
+        {% if auth_notice %}
+        <p class="auth-notice">{{ auth_notice }}</p>
+        {% endif %}
+        <div class="hero-content">
+          <h1 class="hero-title">PhishGuard AI</h1>
+          <p class="hero-subtitle">
+            AI-powered phishing detection and simulation system
+          </p>
+        </div>
+      </header>
+
+      <section id="scanner" class="section section-scanner">
+        <div class="section-inner">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">🔍</span>
+            <div>
+              <h2 class="section-title">Scanner</h2>
+              <p class="section-desc">
+                Paste an email, message, or URL. Run analysis to detect phishing
+                indicators using heuristics.
+              </p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-row">
+                <div class="card-title-icon" aria-hidden="true">🔍</div>
+                <div>
+                  <h2>Scan suspicious content</h2>
+                  <p>
+                    Paste an email, message, or URL below. PhishGuard AI will inspect it
+                    for common phishing indicators.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-area">
+              <label for="input-type">Input type</label>
+              <div class="input-wrapper">
+                <select id="input-type" class="input-select">
+                  <option value="email" selected>Email</option>
+                  <option value="url">URL</option>
+                  <option value="sms">SMS</option>
+                  <option value="phone">Phone</option>
+                </select>
+              </div>
+              <label id="phish-input-label" for="phish-input">Enter Email Content</label>
+              <div class="input-wrapper">
+                <textarea
+                  id="phish-input"
+                  rows="5"
+                  placeholder="Example: &#10;Dear user, your account will be locked in 24 hours. Please verify your login and password at http://secure-login.example.com/verify@account..."
+                ></textarea>
+                <input
+                  id="phish-input-single"
+                  class="text-input hidden"
+                  type="text"
+                  placeholder="https://secure-login.example.com/account"
+                />
+              </div>
+              <p id="type-tip" class="helper-text">
+                Tip: Email mode checks suspicious language and embedded phishing link patterns.
+              </p>
+              <p class="helper-text">Press <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd> to analyze instantly.</p>
+            </div>
+
+            <div class="actions">
+              <button id="generate-email-btn" class="secondary-btn" type="button">
+                <span class="secondary-btn-label">
+                  <span class="secondary-btn-icon" aria-hidden="true">🎭</span>
+                  <span>Generate phishing email</span>
+                </span>
+              </button>
+              <button id="analyze-btn" class="primary-btn" type="button">
+                <span class="btn-neon-ring"></span>
+                <span class="btn-glow"></span>
+                <span class="btn-label">
+                  <span class="btn-icon" aria-hidden="true">🛡️</span>
+                  <span class="btn-text">Analyze for phishing</span>
+                </span>
+              </button>
+            </div>
+
+            <section class="generator-panel" aria-label="Sample phishing email">
+              <div class="generator-header">
+                <div class="generator-title">
+                  <span class="generator-icon" aria-hidden="true">📧</span>
+                  <div>
+                    <h3>Phishing email sandbox</h3>
+                    <p>Use generated examples for training and education only.</p>
+                  </div>
+                </div>
+                <span class="generator-disclaimer">Educational use only</span>
+              </div>
+
+              <div class="generator-body">
+                <div class="generator-row">
+                  <span class="generator-label">Subject</span>
+                  <p id="gen-subject" class="generator-value muted">Click "Generate phishing email" to create an example.</p>
+                </div>
+                <div class="generator-row">
+                  <span class="generator-label">Sender</span>
+                  <p id="gen-sender" class="generator-value muted">bank-alerts@secure-notice.example.com</p>
+                </div>
+                <div class="generator-row">
+                  <span class="generator-label">Body</span>
+                  <p id="gen-body" class="generator-value generator-body-text muted"></p>
+                </div>
+                <div class="generator-row">
+                  <span class="generator-label">Link</span>
+                  <p id="gen-link" class="generator-value muted"></p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="section section-results">
+        <div class="section-inner">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">⚠️</span>
+            <div>
+              <h2 class="section-title">Detection results</h2>
+              <p class="section-desc">
+                Risk level, verdict, and reasons appear here after you analyze content.
+              </p>
+            </div>
+          </div>
+          <div class="card card-results">
+            <section id="result-panel" class="result-panel result-panel--section hidden">
+              <div class="result-header">
+                <div class="result-heading">
+                  <div class="result-icon result-icon-low" id="result-icon" aria-hidden="true">
+                    ✅
+                  </div>
+                  <div>
+                    <span id="risk-pill" class="risk-pill risk-low">Low risk</span>
+                    <h3 id="verdict-text">Low phishing risk (probably safe)</h3>
+                    <p id="selected-type" class="selected-type">Analyzed as: Email</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="result-body">
+                <div id="result-skeleton" class="result-skeleton hidden" aria-live="polite">
+                  <div class="skeleton-line skeleton-line--title"></div>
+                  <div class="skeleton-line"></div>
+                  <div class="skeleton-line"></div>
+                  <div class="skeleton-line skeleton-line--short"></div>
+                </div>
+                <div class="risk-meter-wrap">
+                  <div class="risk-meter-header">
+                    <span class="risk-meter-label">Risk Score</span>
+                    <span id="risk-meter-value" class="risk-meter-value">0 / 100</span>
+                  </div>
+                  <div class="risk-meter-track" aria-hidden="true">
+                    <div id="risk-meter-fill" class="risk-meter-fill" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <div class="top-factors-wrap">
+                  <p class="top-factors-title">Top contributing factors</p>
+                  <ul id="top-factors-list" class="top-factors-list"></ul>
+                </div>
+                <div id="intel-match-panel" class="intel-match-panel hidden" aria-live="polite">
+                  <p class="intel-match-title">Threat intelligence matches</p>
+                  <ul id="intel-match-list" class="intel-match-list"></ul>
+                </div>
+
+                <ul id="reasons-list" class="reasons-list"></ul>
+                <div class="result-actions">
+                  <a id="download-report-btn" class="download-report-btn" href="{{ url_for('download_report') }}">
+                    Download Report
+                  </a>
+                </div>
+              </div>
+            </section>
+            <p id="results-placeholder" class="results-placeholder">
+              Run a scan in the Scanner section to see detection results here.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="simulation" class="section section-simulation">
+        <div class="section-inner">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">🖥️</span>
+            <div>
+              <h2 class="section-title">Phishing simulation</h2>
+              <p class="section-desc">
+                Open a safe, fake sign-in page to experience how phishing pages can look
+                like real services. No data is stored.
+              </p>
+            </div>
+          </div>
+          <div class="card card-simulation">
+            <p class="simulation-text">
+              The simulation loads a training-only login screen. After you submit, you will
+              see a clear message that it was a phishing exercise. Use it to practice
+              spotting suspicious URLs and never enter real credentials on unknown sites.
+            </p>
+            <a href="{{ url_for('fake_login') }}" class="simulation-btn">Open phishing simulation</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="analytics" class="section section-analytics">
+        <div class="section-inner section-inner--wide">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">📊</span>
+            <div>
+              <h2 class="section-title">Analytics dashboard</h2>
+              <p class="section-desc">
+                In-session totals: scans run and phishing vs. safe outcomes (resets when the server restarts).
+              </p>
+            </div>
+          </div>
+          <div class="analytics-panel analytics-panel--full" aria-label="Scan analytics">
+            <div class="analytics-header">
+              <div>
+                <h3>Analytics overview</h3>
+                <p>Simple in-session metrics for this PhishGuard AI instance.</p>
+              </div>
+            </div>
+            <div class="analytics-metrics">
+              <div class="metric">
+                <span class="metric-label">Total scans</span>
+                <span id="metric-total" class="metric-value">0</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Detection rate</span>
+                <span id="metric-detection-rate" class="metric-value metric-value-danger">0%</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Avg risk score</span>
+                <span id="metric-avg-risk" class="metric-value metric-value-safe">0</span>
+              </div>
+            </div>
+            <div class="analytics-charts">
+              <div class="chart-card">
+                <p class="chart-title">Channel distribution</p>
+                <canvas id="channel-chart" aria-label="Channel distribution chart"></canvas>
+              </div>
+              <div class="chart-card">
+                <p class="chart-title">Severity counts</p>
+                <canvas id="severity-chart" aria-label="Severity counts chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="threat-intelligence" class="section section-threat-intel">
+        <div class="section-inner">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">🧠</span>
+            <div>
+              <h2 class="section-title">Threat Intelligence</h2>
+              <p class="section-desc">
+                Lightweight demo feed of suspicious domains and scam phrases used for educational detection matching.
+              </p>
+            </div>
+          </div>
+          <div class="card threat-intel-card">
+            <p class="threat-intel-disclaimer">Demo data only. Not a live enterprise threat feed.</p>
+            <div class="threat-intel-grid">
+              <div>
+                <p class="threat-intel-title">Suspicious domains</p>
+                <ul id="intel-domains-list" class="threat-intel-list">
+                  <li>Loading...</li>
+                </ul>
+              </div>
+              <div>
+                <p class="threat-intel-title">Common scam phrases</p>
+                <ul id="intel-phrases-list" class="threat-intel-list">
+                  <li>Loading...</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="recent-activity" class="section section-activity">
+        <div class="section-inner">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">🕒</span>
+            <div>
+              <h2 class="section-title">Recent Activity</h2>
+              <p class="section-desc">
+                Last 10 scans performed in this session.
+              </p>
+            </div>
+          </div>
+          <div class="card activity-card">
+            <div class="activity-head">
+              <span>Timestamp</span>
+              <span>Type</span>
+              <span>Severity</span>
+              <span>Input</span>
+            </div>
+            <div id="activity-list" class="activity-list">
+              <p class="activity-empty">No scans yet.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="real-world-applications" class="section section-applications">
+        <div class="section-inner">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">🌐</span>
+            <div>
+              <h2 class="section-title">Real World Applications</h2>
+              <p class="section-desc">
+                Practical use cases where phishing detection and simulation workflows add value.
+              </p>
+            </div>
+          </div>
+          <div class="applications-grid">
+            <article class="application-card">
+              <h3>Email security</h3>
+              <p>Flag suspicious inbound emails before users interact with malicious links.</p>
+            </article>
+            <article class="application-card">
+              <h3>Corporate cybersecurity</h3>
+              <p>Support security teams with fast triage signals for internal threat response.</p>
+            </article>
+            <article class="application-card">
+              <h3>User awareness training</h3>
+              <p>Use simulation and examples to teach employees how to spot social engineering.</p>
+            </article>
+            <article class="application-card">
+              <h3>Fraud prevention</h3>
+              <p>Reduce credential theft risk by identifying phishing patterns early in workflows.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works" class="section section-how">
+        <div class="section-inner">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">✓</span>
+            <div>
+              <h2 class="section-title">How it works</h2>
+              <p class="section-desc">
+                PhishGuard AI uses lightweight rules—not a cloud ML model in this demo.
+              </p>
+            </div>
+          </div>
+          <div class="how-grid">
+            <article class="how-card">
+              <span class="how-card-icon" aria-hidden="true">🛡️</span>
+              <h3>Keyword detection</h3>
+              <p>
+                The scanner looks for common phishing words (for example urgent, verify,
+                account, password, bank) in the text you paste.
+              </p>
+            </article>
+            <article class="how-card">
+              <span class="how-card-icon" aria-hidden="true">🔗</span>
+              <h3>URL analysis</h3>
+              <p>
+                For URL-like input, it checks length, use of HTTP vs HTTPS, suspicious
+                top-level domains, and patterns like many dots in the hostname.
+              </p>
+            </article>
+            <article class="how-card">
+              <span class="how-card-icon" aria-hidden="true">⚙️</span>
+              <h3>Heuristic rules</h3>
+              <p>
+                Signals are combined into a score, mapped to risk levels and a confidence
+                percentage. This is educational—not a guarantee of safety.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <div class="section-inner site-footer-inner">
+          <p class="site-footer-title">PhishGuard AI</p>
+          <p class="site-footer-text">
+            Demo project: heuristic phishing detection and awareness training. This app uses
+            simple rules only; always verify links and use official channels for sensitive actions.
+          </p>
+          <p class="site-footer-disclaimer">
+            Generated sample emails and the login simulation are for <strong>educational use only</strong>.
+            Do not use to deceive real users.
+          </p>
+        </div>
+      </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </body>
+</html>
